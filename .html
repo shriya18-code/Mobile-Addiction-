@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mobile Addiction Awareness | CEP Project</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body{
+            background:#f4f7fc;
+            scroll-behavior:smooth;
+        }
+
+        header{
+            height:100vh;
+            background:linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.6)),
+            url('https://images.unsplash.com/photo-1511707171634-5f897ff02aa9');
+            background-size:cover;
+            background-position:center;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            flex-direction:column;
+            color:white;
+            text-align:center;
+            animation:fadeIn 2s ease-in;
+        }
+
+        header h1{
+            font-size:45px;
+        }
+
+        nav{
+            background:#0d1b2a;
+            padding:15px;
+            text-align:center;
+            position:sticky;
+            top:0;
+        }
+
+        nav a{
+            color:white;
+            margin:20px;
+            text-decoration:none;
+            font-weight:bold;
+        }
+
+        nav a:hover{
+            color:#ff6b6b;
+        }
+
+        section{
+            padding:60px 20px;
+            text-align:center;
+            animation:slideUp 1s ease;
+        }
+
+        .card{
+            background:white;
+            padding:30px;
+            margin:20px auto;
+            max-width:800px;
+            border-radius:10px;
+            box-shadow:0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        section img{
+            width:300px;
+            border-radius:10px;
+            margin:20px 0;
+            transition:0.4s;
+        }
+
+        section img:hover{
+            transform:scale(1.05);
+        }
+
+        ul{
+            text-align:left;
+            display:inline-block;
+        }
+
+        input, select, textarea{
+            width:80%;
+            padding:10px;
+            margin:10px 0;
+        }
+
+        button{
+            padding:10px 20px;
+            background:#ff6b6b;
+            color:white;
+            border:none;
+            cursor:pointer;
+        }
+
+        footer{
+            background:#0d1b2a;
+            color:white;
+            text-align:center;
+            padding:15px;
+        }
+
+        canvas{
+            margin-top:20px;
+            max-width:600px;
+        }
+
+        @keyframes fadeIn{
+            from{opacity:0;}
+            to{opacity:1;}
+        }
+
+        @keyframes slideUp{
+            from{transform:translateY(40px);opacity:0;}
+            to{transform:translateY(0);opacity:1;}
+        }
+
+        @media(max-width:768px){
+            header h1{font-size:28px;}
+            section img{width:90%;}
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Mobile Addiction Awareness</h1>
+    <p>Community Engagement Project (CEP)</p>
+</header>
+
+<nav>
+    <a href="#about">About</a>
+    <a href="#effects">Effects</a>
+    <a href="#solutions">Solutions</a>
+    <a href="#survey">Survey</a>
+    <a href="#results">Results</a>
+</nav>
+
+<section id="about">
+    <div class="card">
+        <h2>What is Mobile Addiction?</h2>
+        <img src="https://images.unsplash.com/photo-1515378791036-0648a3ef77b2">
+        <p>Mobile addiction is excessive smartphone usage that affects mental health, physical health and academic performance.</p>
+    </div>
+</section>
+
+<section id="effects">
+    <div class="card">
+        <h2>Negative Effects</h2>
+        <img src="https://images.unsplash.com/photo-1492724441997-5dc865305da7">
+        <ul>
+            <li>Reduced concentration</li>
+            <li>Sleep disturbance</li>
+            <li>Eye strain</li>
+            <li>Anxiety and stress</li>
+        </ul>
+    </div>
+</section>
+
+<section id="solutions">
+    <div class="card">
+        <h2>Solutions</h2>
+        <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee">
+        <ul>
+            <li>Set daily screen time limits</li>
+            <li>Practice digital detox</li>
+            <li>Engage in outdoor activities</li>
+            <li>Spend time with family</li>
+        </ul>
+    </div>
+</section>
+
+<section id="survey">
+    <div class="card">
+        <h2>Survey Form</h2>
+        <form onsubmit="saveData(event)">
+            <input type="text" placeholder="Full Name" required><br>
+
+            <select id="usage" required>
+                <option value="">Daily Usage</option>
+                <option value="Less than 2 hours">Less than 2 hours</option>
+                <option value="2-4 hours">2-4 hours</option>
+                <option value="5-7 hours">5-7 hours</option>
+                <option value="More than 7 hours">More than 7 hours</option>
+            </select><br>
+
+            <button type="submit">Submit Survey</button>
+        </form>
+    </div>
+</section>
+
+<section id="results">
+    <div class="card">
+        <h2>Survey Results</h2>
+        <canvas id="resultChart"></canvas>
+    </div>
+</section>
+
+<footer>
+    © 2026 CEP Project | Mobile Addiction Awareness
+</footer>
+
+<script>
+let dataCounts = {
+    "Less than 2 hours": 0,
+    "2-4 hours": 0,
+    "5-7 hours": 0,
+    "More than 7 hours": 0
+};
+
+function loadData(){
+    let stored = localStorage.getItem("surveyData");
+    if(stored){
+        dataCounts = JSON.parse(stored);
+    }
+}
+
+function saveData(event){
+    event.preventDefault();
+    let usage = document.getElementById("usage").value;
+    dataCounts[usage]++;
+    localStorage.setItem("surveyData", JSON.stringify(dataCounts));
+    alert("Response saved successfully!");
+    updateChart();
+}
+
+function updateChart(){
+    chart.data.datasets[0].data = Object.values(dataCounts);
+    chart.update();
+}
+
+loadData();
+
+const ctx = document.getElementById('resultChart').getContext('2d');
+const chart = new Chart(ctx,{
+    type:'bar',
+    data:{
+        labels:Object.keys(dataCounts),
+        datasets:[{
+            label:'Number of Users',
+            data:Object.values(dataCounts),
+            backgroundColor:['#ff6b6b','#f4a261','#2a9d8f','#264653']
+        }]
+    },
+    options:{responsive:true}
+});
+</script>
+
+</body>
+</html>
